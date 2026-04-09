@@ -3,379 +3,343 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guía de Estudio · Sistemas SCADA · 6° 1°</title>
+<title>Guía de Estudio · Sistemas Embebidos · 6° 1°</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#080a08;--bg2:#0d110c;--bg3:#111a10;--bg4:#162015;
-  --am:#f59e0b;--am2:#d97706;--am3:#92400e;--am4:#1c1208;
-  --gr:#22c55e;--bl:#3b82f6;--re:#ef4444;--cy:#06b6d4;
-  --txt:#e8f0e0;--muted:#6b8a5e;--dim:#1e2e1a;--border:#243320;
-  --mono:'Share Tech Mono',monospace;--sans:'Exo 2',sans-serif;--title:'Rajdhani',sans-serif;
+  --bg:#030c05;--bg2:#060f07;--bg3:#0a180b;--bg4:#0d1e0e;
+  --gr:#00ff41;--gr2:#00cc33;--gr3:#006b1a;--gr4:#003d0f;
+  --am:#fbbf24;--re:#ff4444;--cy:#00ffcc;--bl:#4488ff;
+  --txt:#b8ffca;--muted:#3a7a48;--dim:#0f2412;--border:#143318;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Barlow',sans-serif;
+  --title:'Barlow Condensed',sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
 body{font-family:var(--sans);background:var(--bg);color:var(--txt);overflow-x:hidden;font-size:16px;line-height:1.7;}
 
-/* scanlines overlay */
-body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:1000;}
+/* CRT flicker */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.06),rgba(0,0,0,.06) 1px,transparent 1px,transparent 3px);
+  animation:flicker 8s ease infinite;}
+@keyframes flicker{0%,100%{opacity:1}97%{opacity:1}97.5%{opacity:.85}98%{opacity:1}}
 
 /* ── HEADER ─────────────────────────────────────────── */
 header{
-  position:relative;padding:0;overflow:hidden;
-  border-bottom:2px solid var(--am3);
-  background:linear-gradient(180deg,#0a1209 0%,var(--bg) 100%);
+  position:relative;overflow:hidden;
+  border-bottom:1px solid var(--gr3);
+  background:radial-gradient(ellipse at 30% 50%,rgba(0,255,65,.04) 0%,transparent 60%);
+  padding:48px 24px 32px;
 }
-.hdr-grid{
-  display:grid;grid-template-columns:1fr auto;align-items:center;
-  max-width:960px;margin:0 auto;padding:48px 24px 36px;gap:24px;
+.hdr{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;}
+.hdr-prompt{font-family:var(--mono);font-size:11px;color:var(--gr3);margin-bottom:14px;letter-spacing:1px;}
+.hdr-prompt span{color:var(--gr);animation:cursor 1.2s step-end infinite;}
+@keyframes cursor{0%,100%{opacity:1}50%{opacity:0}}
+h1{font-family:var(--title);font-size:clamp(30px,5vw,52px);font-weight:800;color:#fff;line-height:1;letter-spacing:.5px;}
+h1 span{color:var(--gr);}
+.hdr-sub{color:var(--muted);font-size:15px;margin-top:10px;max-width:540px;}
+.terminal-panel{
+  background:var(--bg3);border:1px solid var(--gr3);border-radius:6px;
+  padding:14px 18px;font-family:var(--mono);font-size:12px;min-width:200px;
 }
-.hdr-label{
-  font-family:var(--mono);font-size:11px;letter-spacing:3px;
-  color:var(--am);text-transform:uppercase;margin-bottom:14px;
-  display:flex;align-items:center;gap:10px;
-}
-.hdr-label::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--am);box-shadow:0 0 8px var(--am);animation:blink 2s ease infinite;}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-h1{font-family:var(--title);font-size:clamp(32px,5vw,54px);font-weight:700;line-height:1;color:#fff;letter-spacing:1px;}
-h1 span{color:var(--am);}
-.hdr-sub{color:var(--muted);font-size:15px;margin-top:10px;max-width:520px;}
-.hdr-panel{
-  background:var(--bg4);border:1px solid var(--am3);border-radius:8px;
-  padding:16px 20px;font-family:var(--mono);font-size:12px;
-  min-width:180px;text-align:center;
-}
-.hdr-panel-val{font-size:28px;font-weight:700;color:var(--am);display:block;line-height:1;margin-bottom:4px;}
-.hdr-panel-lbl{color:var(--muted);font-size:10px;letter-spacing:2px;text-transform:uppercase;}
+.tp-title{color:var(--muted);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.tp-line{color:var(--gr);margin-bottom:3px;}
+.tp-line .tpk{color:var(--muted);}
 
 /* progress */
 .prog-wrap{max-width:960px;margin:0 auto;padding:0 24px 20px;}
-.prog-bar{height:3px;background:var(--dim);border-radius:2px;overflow:hidden;}
-.prog-fill{height:100%;background:linear-gradient(90deg,var(--am3),var(--am));transition:width .5s ease;}
+.prog-bar{height:2px;background:var(--dim);overflow:hidden;}
+.prog-fill{height:100%;background:var(--gr);transition:width .5s ease;box-shadow:0 0 8px var(--gr3);}
 .prog-meta{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--muted);}
 
 /* ── NAV ────────────────────────────────────────────── */
-nav{
-  background:var(--bg2);border-bottom:1px solid var(--border);
-  position:sticky;top:0;z-index:90;
-}
-.nav-inner{
-  max-width:960px;margin:0 auto;padding:0 24px;
-  display:flex;gap:0;overflow-x:auto;
-}
-.nav-inner::-webkit-scrollbar{height:3px;}
-.nav-inner::-webkit-scrollbar-thumb{background:var(--am3);}
-.nav-btn{
-  font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
-  color:var(--muted);padding:14px 18px;border:none;background:none;
-  cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;
-  transition:all .2s;
-}
-.nav-btn:hover,.nav-btn.active{color:var(--am);border-bottom-color:var(--am);}
+nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:90;}
+.nav-inner{max-width:960px;margin:0 auto;padding:0 24px;display:flex;gap:0;overflow-x:auto;}
+.nav-inner::-webkit-scrollbar{height:2px;}
+.nav-inner::-webkit-scrollbar-thumb{background:var(--gr3);}
+.nav-btn{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:13px 16px;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;}
+.nav-btn:hover,.nav-btn.active{color:var(--gr);border-bottom-color:var(--gr);}
 
 /* ── LAYOUT ─────────────────────────────────────────── */
 main{max-width:960px;margin:0 auto;padding:40px 24px 100px;}
 section{margin-bottom:72px;}
-
-/* ── SECTION HEADER ─────────────────────────────────── */
-.sec-num{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--am);text-transform:uppercase;margin-bottom:8px;}
-.sec-h2{font-family:var(--title);font-size:clamp(22px,3vw,32px);font-weight:700;color:#fff;letter-spacing:.5px;margin-bottom:6px;}
+.sec-num{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--gr);text-transform:uppercase;margin-bottom:8px;}
+.sec-h2{font-family:var(--title);font-size:clamp(24px,3.5vw,36px);font-weight:800;color:#fff;margin-bottom:6px;}
 .sec-sub{color:var(--muted);font-size:14px;margin-bottom:28px;max-width:600px;}
-.divider{height:1px;background:linear-gradient(90deg,var(--am3),transparent);margin-bottom:28px;}
+.divider{height:1px;background:linear-gradient(90deg,var(--gr3),transparent);margin-bottom:28px;}
 
-/* ── MISSION CARD ───────────────────────────────────── */
-.mission{
-  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
-  margin-bottom:14px;overflow:hidden;transition:border-color .2s;
-}
-.mission:hover{border-color:var(--am3);}
-.mission-hdr{
-  display:grid;grid-template-columns:56px 1fr;min-height:64px;cursor:pointer;
-}
-.mission-icon{
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(245,158,11,.07);border-right:1px solid var(--border);
-  font-size:20px;
-}
-.mission-info{padding:14px 18px;}
-.mission-tag{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
-.mission-title{font-family:var(--title);font-size:17px;font-weight:600;color:#fff;}
-.mission-body{
-  padding:0 18px 18px 18px;border-top:1px solid var(--border);
-  display:none;
-}
-.mission.open .mission-body{display:block;}
-.mission-body p{font-size:14px;color:var(--txt);margin:14px 0 8px;}
-.mission-body strong{color:var(--am);}
+/* ── TARJETA MISIÓN ─────────────────────────────────── */
+.mision{background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:12px;overflow:hidden;transition:border-color .2s;}
+.mision:hover{border-color:var(--gr3);}
+.mision-hdr{display:grid;grid-template-columns:56px 1fr;min-height:60px;cursor:pointer;}
+.mision-ico{display:flex;align-items:center;justify-content:center;background:rgba(0,255,65,.05);border-right:1px solid var(--border);font-size:20px;}
+.mision-inf{padding:12px 18px;}
+.mision-tag{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.mision-titulo{font-family:var(--title);font-size:17px;font-weight:700;color:#fff;}
+.mision-body{padding:0 18px 18px;border-top:1px solid var(--border);display:none;}
+.mision.abierta .mision-body{display:block;}
+.mision-body p{font-size:14px;color:var(--txt);margin:14px 0 8px;}
+.mision-body strong{color:var(--gr);}
 
 /* ── CODE ───────────────────────────────────────────── */
 .code{
-  background:rgba(0,0,0,.7);border:1px solid var(--dim);border-left:3px solid var(--am3);
-  border-radius:6px;padding:14px 16px;font-family:var(--mono);font-size:13px;
-  color:var(--am);margin:12px 0;overflow-x:auto;line-height:1.8;
+  background:rgba(0,0,0,.8);border:1px solid var(--dim);border-left:3px solid var(--gr3);
+  border-radius:4px;padding:16px 18px;font-family:var(--mono);font-size:13px;
+  color:var(--gr);margin:12px 0;overflow-x:auto;line-height:1.9;
 }
-.code .cm{color:#4a5e3a;font-style:italic;}
-.code .kw{color:#f59e0b;font-weight:700;}
-.code .st{color:#86efac;}
-.code .nm{color:#93c5fd;}
+.code .cm{color:#2d5e38;font-style:italic;}
+.code .kw{color:#00cc33;font-weight:700;}
+.code .st{color:#fbbf24;}
+.code .nm{color:#00ffcc;}
+.code .fn{color:#4488ff;}
 
 /* ── ANALOGÍA ───────────────────────────────────────── */
 .analogia{
-  background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);
-  border-left:4px solid var(--am);border-radius:8px;padding:14px 18px;margin:14px 0;
-  display:flex;gap:12px;align-items:flex-start;font-size:14px;
+  background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.15);
+  border-left:4px solid var(--gr);border-radius:6px;padding:14px 18px;
+  margin:14px 0;display:flex;gap:12px;align-items:flex-start;font-size:14px;
 }
 .analogia-ico{font-size:20px;flex-shrink:0;margin-top:2px;}
 
-/* ── DIAGRAMA ───────────────────────────────────────── */
-.diag{
-  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
-  padding:24px;margin:16px 0;overflow-x:auto;
-}
-.diag-flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center;}
-.diag-node{
-  background:var(--bg4);border:1px solid var(--am3);border-radius:8px;
-  padding:12px 16px;text-align:center;min-width:110px;
-  font-family:var(--mono);font-size:12px;
-}
-.diag-node .dn-ico{font-size:22px;display:block;margin-bottom:6px;}
-.diag-node .dn-lbl{color:var(--am);font-weight:700;display:block;margin-bottom:2px;}
-.diag-node .dn-sub{color:var(--muted);font-size:10px;}
-.diag-arrow{font-family:var(--mono);color:var(--am3);padding:0 8px;font-size:18px;flex-shrink:0;}
-.diag-proto{
-  text-align:center;font-family:var(--mono);font-size:10px;
-  color:var(--am);letter-spacing:1px;margin-top:4px;
-}
-
 /* ── TABLA ──────────────────────────────────────────── */
 .tabla{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;}
-.tabla th{background:var(--bg4);color:var(--muted);font-family:var(--mono);font-size:10px;
-  letter-spacing:1.5px;text-transform:uppercase;padding:10px 14px;text-align:left;
-  border-bottom:1px solid var(--border);}
-.tabla td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);}
-.tabla tr:hover td{background:rgba(245,158,11,.03);}
+.tabla th{background:var(--bg3);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);}
+.tabla td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.03);}
+.tabla tr:hover td{background:rgba(0,255,65,.02);}
 .chip{display:inline-block;padding:2px 8px;border-radius:10px;font-family:var(--mono);font-size:11px;}
-.chip-am{background:rgba(245,158,11,.15);color:var(--am);}
-.chip-gr{background:rgba(34,197,94,.15);color:var(--gr);}
-.chip-re{background:rgba(239,68,68,.15);color:var(--re);}
-.chip-cy{background:rgba(6,182,212,.15);color:var(--cy);}
+.chip-gr{background:rgba(0,255,65,.12);color:var(--gr);}
+.chip-am{background:rgba(251,191,36,.12);color:var(--am);}
+.chip-re{background:rgba(255,68,68,.12);color:var(--re);}
+.chip-cy{background:rgba(0,255,204,.12);color:var(--cy);}
 
-/* ── TOPIC BUILDER ──────────────────────────────────── */
-.topic-builder{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:22px;margin:20px 0;}
-.tb-label{font-family:var(--mono);font-size:11px;color:var(--am);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
-.tb-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
-.tb-sel{
-  background:var(--bg4);border:1px solid var(--dim);color:var(--txt);
-  font-family:var(--mono);font-size:13px;padding:8px 12px;border-radius:6px;
-  cursor:pointer;outline:none;flex:1;min-width:120px;
-}
-.tb-sel:focus{border-color:var(--am);}
-.tb-result{
-  background:rgba(0,0,0,.6);border:1px solid var(--am3);border-radius:6px;
-  padding:12px 16px;font-family:var(--mono);font-size:14px;color:var(--am);
-  word-break:break-all;min-height:44px;
-}
-.tb-desc{font-size:13px;color:var(--muted);margin-top:8px;}
-
-/* ── FLOW SIM ───────────────────────────────────────── */
-.flow-sim{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:22px;margin:20px 0;}
-.flow-nodes{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
-.flow-node{
-  display:flex;align-items:center;gap:12px;
-  background:var(--bg4);border:1px solid var(--dim);border-radius:6px;
-  padding:10px 14px;font-family:var(--mono);font-size:13px;transition:all .3s;
-}
-.flow-node.active{border-color:var(--am);box-shadow:0 0 12px rgba(245,158,11,.2);}
-.flow-node.pass{border-color:var(--gr);box-shadow:0 0 8px rgba(34,197,94,.15);}
-.fn-type{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);width:80px;flex-shrink:0;}
-.fn-name{color:#fff;font-weight:700;}
-.fn-out{margin-left:auto;color:var(--am);font-size:12px;}
-.flow-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-.flow-input{
-  background:var(--bg4);border:1px solid var(--dim);color:var(--txt);
-  font-family:var(--mono);font-size:14px;padding:9px 13px;border-radius:6px;
-  width:140px;outline:none;transition:border-color .2s;
-}
-.flow-input:focus{border-color:var(--am);}
-.flow-btn{
-  background:var(--am);color:var(--bg);border:none;font-family:var(--sans);
-  font-size:13px;font-weight:700;padding:9px 20px;border-radius:6px;cursor:pointer;
-  transition:background .2s;
-}
-.flow-btn:hover{background:var(--am2);}
-.flow-out{
-  background:rgba(0,0,0,.6);border-radius:6px;padding:12px 16px;margin-top:12px;
-  font-family:var(--mono);font-size:13px;min-height:50px;color:var(--muted);
-}
-
-/* ── QUIZ ───────────────────────────────────────────── */
-.quiz-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
-  padding:22px;margin-bottom:12px;transition:border-color .3s;
-}
-.quiz-card.ok{border-color:var(--gr)!important;background:rgba(34,197,94,.05);}
-.quiz-card.mal{border-color:var(--re)!important;background:rgba(239,68,68,.05);}
-.quiz-n{font-family:var(--mono);font-size:10px;color:var(--am);letter-spacing:2px;margin-bottom:10px;}
-.quiz-q{font-family:var(--title);font-size:16px;font-weight:600;color:#fff;margin-bottom:8px;}
-.quiz-code{background:rgba(0,0,0,.5);border-radius:6px;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--am);margin-bottom:14px;border-left:3px solid var(--am3);}
-.quiz-opts{display:flex;flex-direction:column;gap:7px;}
-.quiz-opt{
-  background:var(--bg3);border:1px solid var(--border);color:var(--txt);
-  font-family:var(--sans);font-size:14px;font-weight:500;
-  padding:10px 16px;border-radius:6px;cursor:pointer;text-align:left;
-  transition:all .2s;
-}
-.quiz-opt:hover:not(:disabled){background:rgba(245,158,11,.08);border-color:var(--am3);}
-.quiz-opt.correcta{background:rgba(34,197,94,.15)!important;border-color:var(--gr)!important;color:var(--gr)!important;}
-.quiz-opt.incorrecta{background:rgba(239,68,68,.12)!important;border-color:var(--re)!important;color:var(--re)!important;}
-.quiz-opt:disabled{cursor:default;}
-.quiz-fb{display:none;margin-top:10px;padding:10px 14px;border-radius:6px;font-size:13px;}
-.quiz-fb.show{display:block;}
-.quiz-fb.ok{background:rgba(34,197,94,.08);color:#86efac;border:1px solid rgba(34,197,94,.25);}
-.quiz-fb.mal{background:rgba(239,68,68,.08);color:#fca5a5;border:1px solid rgba(239,68,68,.2);}
-
-/* score */
-.score{display:none;background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(146,64,14,.1));border:1px solid var(--am3);border-radius:12px;padding:32px;text-align:center;margin-top:20px;}
-.score.show{display:block;animation:pop .4s ease;}
-@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
-.score-n{font-family:var(--title);font-size:64px;font-weight:700;color:var(--am);}
-.score-msg{font-family:var(--title);font-size:20px;color:#fff;margin:6px 0;}
-.score-sub{color:var(--muted);font-size:14px;}
-.retry-btn{margin-top:18px;background:var(--am);color:var(--bg);border:none;font-family:var(--sans);font-weight:700;font-size:14px;padding:11px 28px;border-radius:6px;cursor:pointer;}
-.retry-btn:hover{background:var(--am2);}
-
-/* ── NOTA ───────────────────────────────────────────── */
-.nota{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.25);border-left:4px solid var(--bl);border-radius:8px;padding:14px 18px;margin:14px 0;font-size:14px;}
+/* ── NOTA / ALERTA ──────────────────────────────────── */
+.nota{background:rgba(68,136,255,.06);border:1px solid rgba(68,136,255,.2);border-left:4px solid var(--bl);border-radius:6px;padding:14px 18px;margin:14px 0;font-size:14px;}
 .nota strong{color:#93c5fd;}
-.alerta{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.25);border-left:4px solid var(--re);border-radius:8px;padding:14px 18px;margin:14px 0;font-size:14px;}
+.alerta{background:rgba(255,68,68,.06);border:1px solid rgba(255,68,68,.2);border-left:4px solid var(--re);border-radius:6px;padding:14px 18px;margin:14px 0;font-size:14px;}
 .alerta strong{color:#fca5a5;}
 
-footer{text-align:center;padding:32px 24px;border-top:1px solid var(--border);color:var(--muted);font-family:var(--mono);font-size:11px;}
-footer span{color:var(--am);}
+/* ── TRACE INTERACTIVO ──────────────────────────────── */
+.trace-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:22px;margin:20px 0;}
+.trace-label{font-family:var(--mono);font-size:11px;color:var(--gr);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.trace-code{background:rgba(0,0,0,.7);border-radius:6px;padding:14px 16px;font-family:var(--mono);font-size:13px;line-height:1.9;margin-bottom:16px;border:1px solid var(--dim);}
+.trace-line{display:flex;align-items:flex-start;gap:12px;padding:4px 6px;border-radius:4px;transition:background .2s;}
+.trace-line.hl{background:rgba(0,255,65,.1);}
+.trace-line.exe{background:rgba(251,191,36,.1);}
+.tl-num{color:var(--gr3);font-size:11px;min-width:20px;padding-top:2px;}
+.tl-code{color:var(--gr);flex:1;}
+.tl-out{margin-left:auto;font-size:12px;color:var(--am);min-width:120px;text-align:right;}
+.trace-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.trace-input{background:var(--bg4);border:1px solid var(--dim);color:var(--txt);font-family:var(--mono);font-size:14px;padding:8px 12px;border-radius:4px;width:130px;outline:none;transition:border-color .2s;}
+.trace-input:focus{border-color:var(--gr);}
+.trace-btn{background:var(--gr);color:var(--bg);border:none;font-family:var(--sans);font-weight:700;font-size:13px;padding:9px 20px;border-radius:4px;cursor:pointer;transition:background .2s;}
+.trace-btn:hover{background:var(--gr2);}
+.trace-out{background:rgba(0,0,0,.6);border-radius:6px;padding:12px 16px;margin-top:12px;font-family:var(--mono);font-size:13px;min-height:50px;color:var(--muted);line-height:1.8;}
+
+/* ── PIN VISUALIZER ─────────────────────────────────── */
+.pin-viz{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:22px;margin:20px 0;}
+.pv-esp{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.pv-pin{
+  background:var(--bg4);border:2px solid var(--gr3);border-radius:6px;
+  padding:14px;text-align:center;min-width:110px;cursor:pointer;
+  transition:all .3s;font-family:var(--mono);font-size:12px;
+}
+.pv-pin.selected{border-color:var(--gr);box-shadow:0 0 16px rgba(0,255,65,.25);}
+.pv-pin.high{border-color:var(--am);box-shadow:0 0 12px rgba(251,191,36,.2);}
+.pv-pin.low{border-color:var(--muted);}
+.pv-ico{font-size:24px;margin-bottom:6px;display:block;}
+.pv-num{color:var(--gr);font-weight:700;font-size:14px;}
+.pv-tipo{color:var(--muted);font-size:10px;margin-top:2px;}
+.pv-val{font-size:18px;font-weight:700;margin-top:6px;}
+.pv-info{background:rgba(0,0,0,.5);border-radius:6px;padding:14px;font-size:13px;line-height:1.7;color:var(--txt);}
+.pv-toggle{display:flex;gap:8px;margin-top:12px;}
+.pv-btn{background:var(--bg4);border:1px solid var(--gr3);color:var(--muted);font-family:var(--mono);font-size:12px;padding:6px 14px;border-radius:4px;cursor:pointer;transition:all .2s;}
+.pv-btn:hover,.pv-btn.active{background:rgba(0,255,65,.1);border-color:var(--gr);color:var(--gr);}
+
+/* ── QUIZ ───────────────────────────────────────────── */
+.quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:12px;transition:border-color .3s;}
+.quiz-card.ok{border-color:var(--gr)!important;background:rgba(0,255,65,.04);}
+.quiz-card.mal{border-color:var(--re)!important;background:rgba(255,68,68,.04);}
+.quiz-n{font-family:var(--mono);font-size:10px;color:var(--gr);letter-spacing:2px;margin-bottom:10px;}
+.quiz-q{font-family:var(--title);font-size:17px;font-weight:700;color:#fff;margin-bottom:8px;}
+.quiz-code{background:rgba(0,0,0,.6);border-radius:4px;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--gr);margin-bottom:14px;border-left:3px solid var(--gr3);line-height:1.8;}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;}
+.quiz-opt{background:var(--bg3);border:1px solid var(--border);color:var(--txt);font-family:var(--sans);font-size:14px;padding:10px 16px;border-radius:4px;cursor:pointer;text-align:left;transition:all .2s;}
+.quiz-opt:hover:not(:disabled){background:rgba(0,255,65,.06);border-color:var(--gr3);}
+.quiz-opt.correcta{background:rgba(0,255,65,.12)!important;border-color:var(--gr)!important;color:var(--gr)!important;}
+.quiz-opt.incorrecta{background:rgba(255,68,68,.1)!important;border-color:var(--re)!important;color:var(--re)!important;}
+.quiz-opt:disabled{cursor:default;}
+.quiz-fb{display:none;margin-top:10px;padding:10px 14px;border-radius:4px;font-size:13px;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(0,255,65,.07);color:#86efac;border:1px solid rgba(0,255,65,.2);}
+.quiz-fb.mal{background:rgba(255,68,68,.07);color:#fca5a5;border:1px solid rgba(255,68,68,.2);}
+
+.score{display:none;background:rgba(0,255,65,.06);border:1px solid var(--gr3);border-radius:10px;padding:32px;text-align:center;margin-top:20px;}
+.score.show{display:block;animation:pop .4s ease;}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.score-n{font-family:var(--title);font-size:72px;font-weight:800;color:var(--gr);line-height:1;}
+.score-msg{font-family:var(--title);font-size:22px;color:#fff;margin:8px 0;}
+.score-sub{color:var(--muted);font-size:14px;}
+.retry-btn{margin-top:18px;background:var(--gr);color:var(--bg);border:none;font-family:var(--sans);font-weight:700;font-size:14px;padding:11px 28px;border-radius:4px;cursor:pointer;}
+.retry-btn:hover{background:var(--gr2);}
+
+footer{text-align:center;padding:32px;border-top:1px solid var(--border);color:var(--muted);font-family:var(--mono);font-size:11px;}
+footer span{color:var(--gr);}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="hdr-grid">
-    <div>
-      <div class="hdr-label">Sistema SCADA activo · 6° 1° · Evaluación 21 de abril</div>
-      <h1>Sistemas<br><span>SCADA</span></h1>
-      <p class="hdr-sub">Guía de estudio completa: Redes industriales · MQTT · Node-RED · PLC S7-1200. Todo lo que entra en la evaluación del lunes.</p>
-    </div>
-    <div>
-      <div class="hdr-panel">
-        <span class="hdr-panel-val">4</span>
-        <span class="hdr-panel-lbl">Temas clave</span>
-      </div>
-    </div>
+<div class="hdr">
+  <div>
+    <div class="hdr-prompt">pablo@esp32:~/represa$ python main.py <span>_</span></div>
+    <h1>Sistemas<br><span>Embebidos</span></h1>
+    <p class="hdr-sub">MicroPython · ESP32 · DHT22 · MQTT. Todo lo que entra en la evaluación del lunes — más interactivo.</p>
   </div>
-  <div class="prog-wrap">
-    <div class="prog-bar"><div class="prog-fill" id="progBar" style="width:0%"></div></div>
-    <div class="prog-meta"><span id="progTxt">Quiz: 0 / 12 respondidas</span><span id="progAc">0 correctas</span></div>
+  <div class="terminal-panel">
+    <div class="tp-title">// estado del sistema</div>
+    <div class="tp-line"><span class="tpk">placa: </span>ESP32-WROOM</div>
+    <div class="tp-line"><span class="tpk">lang:  </span>MicroPython</div>
+    <div class="tp-line"><span class="tpk">sensor:</span>DHT22 pin 4</div>
+    <div class="tp-line"><span class="tpk">broker:</span>MQTT activo</div>
+    <div class="tp-line" style="color:var(--gr);margin-top:8px;">■ Sistema OK</div>
   </div>
+</div>
+<div class="prog-wrap">
+  <div class="prog-bar"><div class="prog-fill" id="progBar" style="width:0%"></div></div>
+  <div class="prog-meta"><span id="progTxt">Quiz: 0 / 10 respondidas</span><span id="progAc">0 correctas</span></div>
+</div>
 </header>
 
 <nav>
   <div class="nav-inner">
-    <button class="nav-btn active" onclick="scrollTo('redes')">01 Redes</button>
-    <button class="nav-btn" onclick="scrollTo('mqtt')">02 MQTT</button>
-    <button class="nav-btn" onclick="scrollTo('nodered')">03 Node-RED</button>
-    <button class="nav-btn" onclick="scrollTo('plc')">04 PLC</button>
-    <button class="nav-btn" onclick="scrollTo('quiz')">Quiz</button>
+    <button class="nav-btn active" onclick="ir('pins')">01 Pines</button>
+    <button class="nav-btn" onclick="ir('dht')">02 DHT22</button>
+    <button class="nav-btn" onclick="ir('loop')">03 while True</button>
+    <button class="nav-btn" onclick="ir('mqtt')">04 MQTT</button>
+    <button class="nav-btn" onclick="ir('codigo')">05 Código completo</button>
+    <button class="nav-btn" onclick="ir('quiz')">Quiz</button>
   </div>
 </nav>
 
 <main>
 
 <!-- ═══════════════════════════════════════════
-     01 — REDES INDUSTRIALES
+     01 — PINES ESP32
 ═══════════════════════════════════════════ -->
-<section id="redes">
+<section id="pins">
   <div class="sec-num">// 01</div>
-  <h2 class="sec-h2">Redes Industriales</h2>
-  <p class="sec-sub">La fábrica tiene dos mundos conectados pero separados. Entender la diferencia es clave.</p>
+  <h2 class="sec-h2">Pines del ESP32</h2>
+  <p class="sec-sub">El ESP32 se comunica con el mundo físico a través de sus pines. Cada pin tiene un trabajo.</p>
   <div class="divider"></div>
 
-  <!-- IT vs OT -->
-  <div class="mission open">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">🏭</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 1.1</div>
-        <div class="mission-title">Red IT vs Red OT — los dos mundos</div>
-      </div>
+  <div class="mision abierta">
+    <div class="mision-hdr" onclick="tog(this)">
+      <div class="mision-ico">📌</div>
+      <div class="mision-inf"><div class="mision-tag">Misión 1.1</div><div class="mision-titulo">machine.Pin — IN vs OUT</div></div>
     </div>
-    <div class="mission-body">
-      <div class="analogia"><div class="analogia-ico">🏢</div><div>Pensá en un hospital: la red de la administración (turnos, historias clínicas) es la <strong>IT</strong>. La red que conecta el monitor cardíaco al puesto de enfermería es la <strong>OT</strong>. Si la IT se cae, se atrasa el papeleo. Si la OT se cae, hay consecuencias reales.</div></div>
+    <div class="mision-body">
+      <div class="analogia"><div class="analogia-ico">🚪</div><div>Un pin es como una puerta. IN = solo puede entrar información (el ESP32 lee). OUT = solo puede salir información (el ESP32 escribe). Antes de usar un pin, hay que configurar su dirección.</div></div>
+      <div class="code"><span class="kw">import</span> machine
 
-      <div style="overflow-x:auto;">
-        <table class="tabla">
-          <thead><tr><th>Característica</th><th>Red IT (Oficina)</th><th>Red OT (Industria)</th></tr></thead>
-          <tbody>
-            <tr><td>Prioridad máxima</td><td><span class="chip chip-cy">Confidencialidad</span></td><td><span class="chip chip-am">Disponibilidad 24/7</span></td></tr>
-            <tr><td>Tolerancia a la demora</td><td>Segundos → aceptable</td><td>Milisegundos → crítico</td></tr>
-            <tr><td>Ciclo de vida equipos</td><td>3–5 años</td><td>20–30 años</td></tr>
-            <tr><td>Protocolos típicos</td><td>HTTP, FTP, SMTP</td><td>Modbus, Profibus, MQTT</td></tr>
-            <tr><td>Consecuencia de falla</td><td>Pérdida de datos</td><td>Accidente / daño físico</td></tr>
-            <tr><td>Actualización SO</td><td>Frecuente (automática)</td><td>Rara / planificada con parada</td></tr>
-          </tbody>
-        </table>
+<span class="cm"># Pin de ENTRADA: el ESP32 LEE desde afuera</span>
+sensor = machine.<span class="fn">Pin</span>(<span class="nm">4</span>, machine.Pin.<span class="nm">IN</span>)
+<span class="cm"># Ejemplo: botón, sensor digital</span>
+
+<span class="cm"># Pin de SALIDA: el ESP32 ESCRIBE hacia afuera</span>
+led = machine.<span class="fn">Pin</span>(<span class="nm">2</span>, machine.Pin.<span class="nm">OUT</span>)
+<span class="cm"># Ejemplo: LED, relay, buzzer</span>
+
+<span class="cm"># Leer un pin de entrada</span>
+estado = sensor.<span class="fn">value</span>()   <span class="cm"># devuelve 0 o 1</span>
+
+<span class="cm"># Escribir en un pin de salida</span>
+led.<span class="fn">value</span>(<span class="nm">1</span>)   <span class="cm"># enciende el LED</span>
+led.<span class="fn">value</span>(<span class="nm">0</span>)   <span class="cm"># apaga el LED</span></div>
+
+      <!-- Visualizador de pines -->
+      <div class="pin-viz">
+        <div class="trace-label">▶ Visualizador de pines — hacé clic en un pin</div>
+        <div class="pv-esp">
+          <div class="pv-pin" onclick="selPin(this,'dht','Entrada','DHT22','🌡️','Pin 4 — Entrada del sensor DHT22. El ESP32 lee la señal digital del sensor. Configurado como machine.Pin.IN automáticamente por la librería dht.','var(--gr)')">
+            <span class="pv-ico">🌡️</span>
+            <div class="pv-num">Pin 4</div>
+            <div class="pv-tipo">IN — DHT22</div>
+            <div class="pv-val" style="color:var(--gr)">DATA</div>
+          </div>
+          <div class="pv-pin" onclick="selPin(this,'led','Salida','LED Alarma','💡','Pin 2 — Salida hacia el LED de alarma. El ESP32 escribe 1 (encendido) o 0 (apagado). Configurado como machine.Pin.OUT.','var(--am)')">
+            <span class="pv-ico">💡</span>
+            <div class="pv-num">Pin 2</div>
+            <div class="pv-tipo">OUT — LED</div>
+            <div class="pv-val" style="color:var(--muted)">LOW</div>
+          </div>
+          <div class="pv-pin" onclick="selPin(this,'3v3','Alimentación','3.3V','⚡','Pin 3V3 — Alimentación de 3.3V. Usado para alimentar sensores de bajo consumo como el DHT22. NO es un pin digital.','var(--re)')">
+            <span class="pv-ico">⚡</span>
+            <div class="pv-num">3V3</div>
+            <div class="pv-tipo">POWER</div>
+            <div class="pv-val" style="color:var(--re)">3.3V</div>
+          </div>
+          <div class="pv-pin" onclick="selPin(this,'gnd','Referencia','GND','⏚','Pin GND — Tierra/referencia de voltaje. Todos los sensores y actuadores deben compartir GND con el ESP32 para que los voltajes tengan sentido.','var(--muted)')">
+            <span class="pv-ico">⏚</span>
+            <div class="pv-num">GND</div>
+            <div class="pv-tipo">GND</div>
+            <div class="pv-val" style="color:var(--muted)">0V</div>
+          </div>
+        </div>
+        <div class="pv-info" id="pinInfo">Hacé clic en un pin para ver su descripción y uso en el sistema de la represa.</div>
+        <div class="pv-toggle" id="pinToggle" style="display:none;">
+          <button class="pv-btn" onclick="setPinVal(0)">value(0) — APAGAR</button>
+          <button class="pv-btn" onclick="setPinVal(1)">value(1) — ENCENDER</button>
+        </div>
       </div>
-      <div class="alerta"><strong>¿Por qué no mezclarlas?</strong> Un virus que entra por la red IT (email con malware) podría cruzar a la OT y detener una línea de producción, una represa o una planta de tratamiento de agua. Se usan <strong>firewalls industriales</strong> y zonas DMZ para separarlas.</div>
+
+      <div class="alerta"><strong>Error frecuente:</strong> Intentar leer un pin configurado como OUT o escribir en uno configurado como IN. Python no da error — simplemente no funciona como esperás.</div>
     </div>
   </div>
+</section>
 
-  <!-- Modbus -->
-  <div class="mission">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">📡</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 1.2</div>
-        <div class="mission-title">Protocolo Modbus — el estándar de la industria</div>
-      </div>
-    </div>
-    <div class="mission-body">
-      <div class="analogia"><div class="analogia-ico">🗣️</div><div>Modbus es como el idioma que todos los dispositivos industriales aprendieron. Un PLC Siemens, un variador de velocidad ABB y un sensor de temperatura de cualquier marca lo entienden. Es el "español" de la industria.</div></div>
-      <p><strong>Modelo maestro–esclavo:</strong> Solo el maestro puede iniciar comunicación. Los esclavos responden cuando se les pregunta.</p>
-      <table class="tabla">
-        <thead><tr><th>Elemento</th><th>Rol</th><th>Ejemplo en la represa</th></tr></thead>
-        <tbody>
-          <tr><td>Maestro</td><td>Inicia todas las consultas</td><td>PLC S7-1200</td></tr>
-          <tr><td>Esclavo</td><td>Responde cuando le preguntan</td><td>Sensor de nivel, medidor de caudal</td></tr>
-        </tbody>
-      </table>
-      <p><strong>Variantes:</strong></p>
-      <table class="tabla">
-        <thead><tr><th>Variante</th><th>Medio</th><th>Velocidad</th><th>Distancia</th></tr></thead>
-        <tbody>
-          <tr><td><span class="chip chip-am">Modbus RTU</span></td><td>RS-485 (cable)</td><td>9600–115200 bps</td><td>hasta 1200 m</td></tr>
-          <tr><td><span class="chip chip-cy">Modbus TCP</span></td><td>Ethernet / IP</td><td>10/100 Mbps</td><td>Red LAN industrial</td></tr>
-        </tbody>
-      </table>
-      <div class="nota"><strong>Capas OSI que usa Modbus TCP:</strong> Aplicación (Modbus) → Transporte (TCP) → Red (IP) → Enlace + Física (Ethernet). El PLC habla Modbus; la red lo lleva como un paquete IP.</div>
-    </div>
-  </div>
+<!-- ═══════════════════════════════════════════
+     02 — DHT22
+═══════════════════════════════════════════ -->
+<section id="dht">
+  <div class="sec-num">// 02</div>
+  <h2 class="sec-h2">Sensor DHT22</h2>
+  <p class="sec-sub">Temperatura y humedad en un solo sensor. Tiene un orden obligatorio para leer: primero measure(), después los valores.</p>
+  <div class="divider"></div>
 
-  <!-- OSI -->
-  <div class="mission">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">📚</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 1.3</div>
-        <div class="mission-title">Modelo OSI resumido — las capas que usamos</div>
-      </div>
+  <div class="mision abierta">
+    <div class="mision-hdr" onclick="tog(this)">
+      <div class="mision-ico">🌡️</div>
+      <div class="mision-inf"><div class="mision-tag">Misión 2.1</div><div class="mision-titulo">El orden importa — measure() primero</div></div>
     </div>
-    <div class="mission-body">
-      <div class="analogia"><div class="analogia-ico">📦</div><div>Mandar un dato por red es como mandar un paquete de correo: el contenido (Aplicación) va en una caja (Transporte), esa caja lleva una dirección (Red), el cartero la carga en un camión (Enlace/Física). Al llegar se desempaqueta en orden inverso.</div></div>
+    <div class="mision-body">
+      <div class="analogia"><div class="analogia-ico">📸</div><div>El DHT22 es como una cámara Polaroid vieja: primero hay que apretar el botón de disparo (<code style="color:var(--gr)">measure()</code>), esperar que revele, y recién después mirar la foto (<code style="color:var(--gr)">temperature()</code>). Si mirás antes del disparo, ves la foto anterior.</div></div>
+      <div class="code"><span class="kw">import</span> dht
+<span class="kw">import</span> machine
+
+<span class="cm"># 1. Crear el objeto sensor en el pin correcto</span>
+sensor = dht.<span class="fn">DHT22</span>(machine.<span class="fn">Pin</span>(<span class="nm">4</span>))
+
+<span class="cm"># 2. DISPARAR la medición (obligatorio antes de leer)</span>
+sensor.<span class="fn">measure</span>()
+
+<span class="cm"># 3. Ahora sí podés leer los valores actualizados</span>
+temp = sensor.<span class="fn">temperature</span>()   <span class="cm"># devuelve float, ej: 24.5</span>
+hum  = sensor.<span class="fn">humidity</span>()      <span class="cm"># devuelve float, ej: 65.2</span>
+
+<span class="fn">print</span>(<span class="st">f"Temperatura: {temp} °C"</span>)
+<span class="fn">print</span>(<span class="st">f"Humedad: {hum} %"</span>)</div>
+
+      <div class="nota"><strong>¿Qué pasa si no llamás measure()?</strong> temperature() y humidity() devuelven el último valor medido (o None si nunca se midió). En Wokwi esto se ve claramente: sin measure() el valor no cambia aunque vos muevas el slider del sensor.</div>
+
       <table class="tabla">
-        <thead><tr><th>#</th><th>Capa</th><th>¿Qué hace?</th><th>En nuestro sistema</th></tr></thead>
+        <thead><tr><th>Método</th><th>¿Qué hace?</th><th>Devuelve</th></tr></thead>
         <tbody>
-          <tr><td>7</td><td><span class="chip chip-am">Aplicación</span></td><td>El protocolo de la app</td><td>Modbus / MQTT / HTTP</td></tr>
-          <tr><td>4</td><td><span class="chip chip-cy">Transporte</span></td><td>Entrega confiable (TCP) o rápida (UDP)</td><td>TCP para Modbus y MQTT</td></tr>
-          <tr><td>3</td><td><span class="chip chip-gr">Red</span></td><td>Direccionamiento y ruteo</td><td>IP (192.168.x.x)</td></tr>
-          <tr><td>1–2</td><td>Física/Enlace</td><td>El cable o WiFi</td><td>Ethernet / WiFi ESP32</td></tr>
+          <tr><td><code style="color:var(--gr)">dht.DHT22(pin)</code></td><td>Crea el objeto sensor</td><td>Objeto DHT22</td></tr>
+          <tr><td><code style="color:var(--gr)">sensor.measure()</code></td><td>Dispara la lectura del sensor</td><td>None (dispara, no devuelve)</td></tr>
+          <tr><td><code style="color:var(--gr)">sensor.temperature()</code></td><td>Devuelve la temperatura de la última measure()</td><td>float (°C)</td></tr>
+          <tr><td><code style="color:var(--gr)">sensor.humidity()</code></td><td>Devuelve la humedad de la última measure()</td><td>float (%)</td></tr>
         </tbody>
       </table>
     </div>
@@ -383,262 +347,197 @@ footer span{color:var(--am);}
 </section>
 
 <!-- ═══════════════════════════════════════════
-     02 — MQTT
+     03 — WHILE TRUE + TIME.SLEEP
+═══════════════════════════════════════════ -->
+<section id="loop">
+  <div class="sec-num">// 03</div>
+  <h2 class="sec-h2">El loop principal</h2>
+  <p class="sec-sub">El corazón del sistema embebido. Corre para siempre — eso es exactamente lo que queremos.</p>
+  <div class="divider"></div>
+
+  <div class="mision abierta">
+    <div class="mision-hdr" onclick="tog(this)">
+      <div class="mision-ico">🔄</div>
+      <div class="mision-inf"><div class="mision-tag">Misión 3.1</div><div class="mision-titulo">while True y time.sleep — el ritmo del sistema</div></div>
+    </div>
+    <div class="mision-body">
+      <div class="analogia"><div class="analogia-ico">❤️</div><div><code style="color:var(--gr)">while True</code> es como el latido del corazón del ESP32: nunca para. <code style="color:var(--gr)">time.sleep(5)</code> es la pausa entre latidos — sin ella, el corazón latería tan rápido que se dañaría (el DHT22 necesita mínimo 2 segundos entre lecturas).</div></div>
+
+      <div class="code"><span class="kw">import</span> time
+
+<span class="cm"># Este loop nunca termina — es intencional en sistemas embebidos</span>
+<span class="kw">while</span> <span class="nm">True</span>:
+    sensor.<span class="fn">measure</span>()            <span class="cm"># 1. Disparar medición</span>
+    temp = sensor.<span class="fn">temperature</span>() <span class="cm"># 2. Leer temperatura</span>
+    hum  = sensor.<span class="fn">humidity</span>()    <span class="cm"># 3. Leer humedad</span>
+
+    <span class="fn">print</span>(<span class="st">f"Temp: {temp} °C | Hum: {hum} %"</span>)
+
+    time.<span class="fn">sleep</span>(<span class="nm">5</span>)  <span class="cm"># 4. Esperar 5 segundos antes de la próxima lectura</span>
+    <span class="cm"># ↑ Sin este sleep, el DHT22 fallaría</span></div>
+
+      <div class="alerta"><strong>¿Qué pasaría sin time.sleep()?</strong> El ESP32 llamaría a measure() miles de veces por segundo. El DHT22 no puede responder tan rápido — mínimo necesita 2 segundos entre lecturas. Resultado: errores de comunicación constantes o valores None.</div>
+
+      <!-- Trace interactivo -->
+      <div class="trace-box">
+        <div class="trace-label">▶ Trazá la ejecución — ciclo de 5 segundos</div>
+        <div class="trace-code" id="traceLines"></div>
+        <div class="trace-controls">
+          <div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:4px;">Temperatura (°C):</div>
+            <input class="trace-input" id="tTemp" type="number" value="38.5" step="0.1">
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:4px;">Límite alarma (°C):</div>
+            <input class="trace-input" id="tLim" type="number" value="35.0" step="0.1">
+          </div>
+          <button class="trace-btn" onclick="traceEjecucion()">▶ Trazar ciclo</button>
+        </div>
+        <div class="trace-out" id="traceOut">Ingresá una temperatura y hacé clic en "Trazar ciclo".</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     04 — MQTT DESDE MICROPYTHON
 ═══════════════════════════════════════════ -->
 <section id="mqtt">
-  <div class="sec-num">// 02</div>
-  <h2 class="sec-h2">Protocolo MQTT</h2>
-  <p class="sec-sub">El mensajero liviano de la industria. Diseñado para dispositivos con poca potencia y conexiones inestables.</p>
-  <div class="divider"></div>
-
-  <div class="mission open">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">📨</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 2.1</div>
-        <div class="mission-title">Publish / Subscribe — cómo funciona</div>
-      </div>
-    </div>
-    <div class="mission-body">
-      <div class="analogia"><div class="analogia-ico">📺</div><div>MQTT funciona como los canales de televisión. El canal (topic) emite. Quien quiere ver ese canal (suscriptores) lo sintoniza. La señalera de canal (broker) distribuye la señal. El productor del contenido (publisher) no sabe quién está mirando.</div></div>
-
-      <div class="diag">
-        <div class="diag-flow">
-          <div class="diag-node"><span class="dn-ico">🌡️</span><span class="dn-lbl">ESP32</span><span class="dn-sub">Publisher</span></div>
-          <div class="diag-arrow">→</div>
-          <div class="diag-node"><span class="dn-ico">📡</span><span class="dn-lbl">Broker</span><span class="dn-sub">Mosquitto</span></div>
-          <div class="diag-arrow">→</div>
-          <div class="diag-node"><span class="dn-ico">🖥️</span><span class="dn-lbl">Node-RED</span><span class="dn-sub">Subscriber</span></div>
-          <div class="diag-arrow">→</div>
-          <div class="diag-node"><span class="dn-ico">📊</span><span class="dn-lbl">Dashboard</span><span class="dn-sub">HMI</span></div>
-        </div>
-        <div class="diag-proto">─── TCP/IP · WiFi / Ethernet ───</div>
-      </div>
-
-      <table class="tabla">
-        <thead><tr><th>Concepto</th><th>¿Qué es?</th><th>En nuestro sistema</th></tr></thead>
-        <tbody>
-          <tr><td><span class="chip chip-am">Broker</span></td><td>Servidor central que distribuye mensajes</td><td>Mosquitto corriendo en la PC</td></tr>
-          <tr><td><span class="chip chip-gr">Publisher</span></td><td>Publica datos a un topic</td><td>ESP32 con sensor DHT22</td></tr>
-          <tr><td><span class="chip chip-cy">Subscriber</span></td><td>Recibe datos de un topic</td><td>Node-RED, app de alarmas</td></tr>
-          <tr><td><span class="chip chip-am">Topic</span></td><td>Canal / dirección del mensaje</td><td>represa/nivel, represa/alertas</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="mission">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">🗂️</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 2.2</div>
-        <div class="mission-title">Topics MQTT — estructura jerárquica</div>
-      </div>
-    </div>
-    <div class="mission-body">
-      <div class="analogia"><div class="analogia-ico">📁</div><div>Un topic es como la ruta de un archivo: <code style="color:var(--am)">represa/compuerta/A/estado</code> tiene 4 niveles, como una carpeta dentro de otra dentro de otra. Cuanto más específico el topic, más preciso el dato.</div></div>
-      <p>Se construyen con <strong>barras /</strong> como separadores:</p>
-      <div class="code">represa/nivel                 <span class="cm">← nivel actual del embalse</span>
-represa/compuerta/A/estado    <span class="cm">← estado de la compuerta A</span>
-represa/compuerta/A/cmd       <span class="cm">← comandos para la compuerta A</span>
-represa/alertas               <span class="cm">← cualquier alarma del sistema</span>
-represa/motor/temperatura     <span class="cm">← temperatura del motor</span></div>
-      <p><strong>Wildcards (comodines):</strong></p>
-      <table class="tabla">
-        <thead><tr><th>Símbolo</th><th>Nombre</th><th>Ejemplo</th><th>Suscribe a…</th></tr></thead>
-        <tbody>
-          <tr><td><code style="color:var(--am)">+</code></td><td>Un nivel</td><td><code>represa/compuerta/+/estado</code></td><td>Estado de TODAS las compuertas</td></tr>
-          <tr><td><code style="color:var(--am)">#</code></td><td>Todos los niveles</td><td><code>represa/#</code></td><td>TODO lo de la represa</td></tr>
-        </tbody>
-      </table>
-
-      <!-- Topic builder interactivo -->
-      <div class="topic-builder">
-        <div class="tb-label">▶ Constructor de topics</div>
-        <div class="tb-row">
-          <select class="tb-sel" id="tSistema" onchange="buildTopic()">
-            <option value="represa">represa</option>
-            <option value="planta">planta</option>
-            <option value="calafate">calafate</option>
-          </select>
-          <select class="tb-sel" id="tDispositivo" onchange="buildTopic()">
-            <option value="nivel">nivel</option>
-            <option value="motor">motor</option>
-            <option value="compuerta">compuerta</option>
-            <option value="bomba">bomba</option>
-          </select>
-          <select class="tb-sel" id="tSubD" onchange="buildTopic()">
-            <option value="">— (sin subnivel) —</option>
-            <option value="A">A</option>
-            <option value="B">B</option>
-            <option value="1">1</option>
-          </select>
-          <select class="tb-sel" id="tTipo" onchange="buildTopic()">
-            <option value="estado">estado</option>
-            <option value="temperatura">temperatura</option>
-            <option value="cmd">cmd</option>
-            <option value="alertas">alertas</option>
-          </select>
-        </div>
-        <div class="tb-result" id="topicResult">represa/nivel/estado</div>
-        <div class="tb-desc" id="topicDesc">Topic para el nivel de la represa.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════
-     03 — NODE-RED
-═══════════════════════════════════════════ -->
-<section id="nodered">
-  <div class="sec-num">// 03</div>
-  <h2 class="sec-h2">Node-RED</h2>
-  <p class="sec-sub">El director de orquesta. Conecta sensores, procesa datos y actualiza el dashboard sin escribir casi código.</p>
-  <div class="divider"></div>
-
-  <div class="mission open">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">🔗</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 3.1</div>
-        <div class="mission-title">Nodos principales — cada uno tiene un trabajo</div>
-      </div>
-    </div>
-    <div class="mission-body">
-      <table class="tabla">
-        <thead><tr><th>Nodo</th><th>Qué hace</th><th>Uso en la represa</th></tr></thead>
-        <tbody>
-          <tr><td><span class="chip chip-am">mqtt in</span></td><td>Se suscribe a un topic y recibe mensajes</td><td>Recibe el nivel del ESP32</td></tr>
-          <tr><td><span class="chip chip-am">mqtt out</span></td><td>Publica mensajes a un topic</td><td>Envía comandos a la compuerta</td></tr>
-          <tr><td><span class="chip chip-cy">function</span></td><td>Ejecuta JavaScript para transformar datos</td><td>Evalúa si el nivel es alarma</td></tr>
-          <tr><td><span class="chip chip-gr">gauge</span></td><td>Muestra un valor como indicador circular</td><td>Nivel actual del embalse</td></tr>
-          <tr><td><span class="chip chip-gr">chart</span></td><td>Gráfico histórico de valores</td><td>Evolución del nivel en el día</td></tr>
-          <tr><td><span class="chip chip-gr">text</span></td><td>Muestra texto en el dashboard</td><td>Estado de la compuerta (abierta/cerrada)</td></tr>
-          <tr><td><span class="chip chip-re">switch</span></td><td>Enruta el mensaje según su valor</td><td>Si nivel > 48 → rama alarma; si no → rama normal</td></tr>
-          <tr><td><span class="chip chip-re">change</span></td><td>Modifica el contenido del mensaje</td><td>Añadir unidad: "48.2 m"</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="mission">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">⚙️</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 3.2</div>
-        <div class="mission-title">Nodo function — lógica en JavaScript</div>
-      </div>
-    </div>
-    <div class="mission-body">
-      <div class="analogia"><div class="analogia-ico">🔬</div><div>El nodo function es como el cerebro del flujo: recibe el mensaje (msg), lo analiza y decide qué mandar. El dato siempre llega en <strong>msg.payload</strong> y también sale en msg.payload.</div></div>
-      <div class="code"><span class="cm">// El nivel llega como número en msg.payload</span>
-<span class="cm">// Ejemplo: msg.payload = 49.5</span>
-
-<span class="kw">if</span> (msg.payload > <span class="nm">48.0</span>) {
-    msg.payload = <span class="st">"ALARMA NIVEL"</span>;
-} <span class="kw">else</span> {
-    msg.payload = <span class="st">"Normal: "</span> + msg.payload + <span class="st">" m"</span>;
-}
-<span class="kw">return</span> msg;</div>
-      <p><strong>Reglas del nodo function:</strong></p>
-      <table class="tabla">
-        <thead><tr><th>Regla</th><th>Detalle</th></tr></thead>
-        <tbody>
-          <tr><td>Siempre terminar con <code style="color:var(--am)">return msg</code></td><td>Si no retornás, el mensaje no sale del nodo</td></tr>
-          <tr><td>El dato viene en <code style="color:var(--am)">msg.payload</code></td><td>Puede ser número, string o JSON</td></tr>
-          <tr><td>Podés modificar msg.topic</td><td>Útil para cambiar el destino del mensaje</td></tr>
-          <tr><td>Retornar <code style="color:var(--am)">null</code> detiene el flujo</td><td>Si no querés que salga nada ese ciclo</td></tr>
-        </tbody>
-      </table>
-
-      <!-- Simulador de flujo -->
-      <div class="flow-sim">
-        <div class="tb-label">▶ Simulador de flujo Node-RED</div>
-        <div class="flow-nodes">
-          <div class="flow-node" id="fn1"><span class="fn-type">mqtt in</span><span class="fn-name">represa/nivel</span><span class="fn-out" id="fn1out">—</span></div>
-          <div class="flow-node" id="fn2"><span class="fn-type">function</span><span class="fn-name">Evaluador de nivel</span><span class="fn-out" id="fn2out">—</span></div>
-          <div class="flow-node" id="fn3"><span class="fn-type">mqtt out</span><span class="fn-name">represa/alertas</span><span class="fn-out" id="fn3out">—</span></div>
-        </div>
-        <div class="flow-controls">
-          <div>
-            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:4px;">Nivel (m):</div>
-            <input class="flow-input" id="flowNivel" type="number" value="45.2" step="0.1" min="0" max="60">
-          </div>
-          <div>
-            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:4px;">Límite alarma (m):</div>
-            <input class="flow-input" id="flowLimite" type="number" value="48.0" step="0.1">
-          </div>
-          <button class="flow-btn" onclick="simFlow()">▶ Ejecutar</button>
-        </div>
-        <div class="flow-out" id="flowOut">Ingresá un nivel y ejecutá el flujo para ver qué pasa en cada nodo.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════
-     04 — PLC S7-1200
-═══════════════════════════════════════════ -->
-<section id="plc">
   <div class="sec-num">// 04</div>
-  <h2 class="sec-h2">PLC Siemens S7-1200</h2>
-  <p class="sec-sub">El cerebro industrial certificado. No es un Arduino más grande — es una categoría diferente.</p>
+  <h2 class="sec-h2">MQTT desde MicroPython</h2>
+  <p class="sec-sub">En Wokwi usamos print() para simular. En el ESP32 real usamos client.publish(). La lógica es la misma.</p>
   <div class="divider"></div>
 
-  <div class="mission open">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">🤖</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 4.1</div>
-        <div class="mission-title">PLC vs ESP32 — ¿para qué sirve cada uno?</div>
-      </div>
+  <div class="mision abierta">
+    <div class="mision-hdr" onclick="tog(this)">
+      <div class="mision-ico">📤</div>
+      <div class="mision-inf"><div class="mision-tag">Misión 4.1</div><div class="mision-titulo">print() en Wokwi vs client.publish() en real</div></div>
     </div>
-    <div class="mission-body">
-      <div class="analogia"><div class="analogia-ico">🚗</div><div>El ESP32 es como un auto de calle: económico, versátil, perfecto para el taller y los proyectos. El PLC es como un camión de bomberos: más caro, certificado, diseñado específicamente para condiciones extremas y vidas que dependen de él.</div></div>
+    <div class="mision-body">
+      <div class="analogia"><div class="analogia-ico">📻</div><div>En Wokwi, print() es como gritar algo en la habitación — te lo escuchás vos solo por la consola. client.publish() es como transmitirlo por radio — cualquier suscriptor del topic lo recibe, aunque esté al otro lado del mundo.</div></div>
+
       <table class="tabla">
-        <thead><tr><th>Característica</th><th>ESP32</th><th>PLC S7-1200</th></tr></thead>
+        <thead><tr><th>Contexto</th><th>Función</th><th>¿Qué hace?</th><th>¿Quién lo ve?</th></tr></thead>
         <tbody>
-          <tr><td>Voltaje E/S</td><td>3.3 V lógico</td><td>24 V DC industrial</td></tr>
-          <tr><td>Temperatura operación</td><td>–40 a 85 °C</td><td>–20 a 60 °C (certificado)</td></tr>
-          <tr><td>Resistencia EMI</td><td>Básica</td><td>Certificación IEC 61000</td></tr>
-          <tr><td>Tiempo de ciclo</td><td>Variable (no determinístico)</td><td>Determinístico (garantizado)</td></tr>
-          <tr><td>Lenguajes</td><td>MicroPython, C++</td><td>Ladder, FBD, STL, SCL (IEC 61131)</td></tr>
-          <tr><td>Certificaciones</td><td>CE/FCC (básico)</td><td>IEC 61131, UL, ISO funcional</td></tr>
-          <tr><td>Costo</td><td>~$5–20 USD</td><td>~$400–800 USD</td></tr>
-          <tr><td>Uso típico</td><td>Prototipado, IoT, educación</td><td>Líneas de producción, plantas</td></tr>
+          <tr><td><span class="chip chip-am">Wokwi (simulación)</span></td><td><code style="color:var(--gr)">print("dato")</code></td><td>Imprime en la consola</td><td>Solo vos en pantalla</td></tr>
+          <tr><td><span class="chip chip-gr">ESP32 real</span></td><td><code style="color:var(--gr)">client.publish(topic, dato)</code></td><td>Envía al broker MQTT</td><td>Todos los suscriptores del topic</td></tr>
         </tbody>
       </table>
-      <div class="nota"><strong>¿Qué es tiempo de ciclo determinístico?</strong> El PLC garantiza que cada ciclo de scan dura exactamente X ms. El ESP32 puede variar porque maneja WiFi, Bluetooth y otras tareas. En industria, predecir el tiempo de respuesta es crítico.</div>
-      <p><strong>IEC 61131-3</strong> es la norma internacional que define los 5 lenguajes de programación de PLCs. El S7-1200 soporta todos desde TIA Portal.</p>
+
+      <div class="code"><span class="cm"># En Wokwi — simulamos el publish con print</span>
+<span class="fn">print</span>(<span class="st">f"represa/motor/temp: {temp}"</span>)
+
+<span class="cm"># En ESP32 real — publicamos al broker MQTT</span>
+client.<span class="fn">publish</span>(<span class="st">"represa/motor/temp"</span>, str(temp))
+<span class="cm">#              ↑ topic              ↑ dato (siempre string)</span></div>
+
+      <div class="nota"><strong>Parámetros de publish():</strong>
+        <br>1. <code style="color:var(--gr)">topic</code> — string con la ruta del canal: <code>"represa/nivel"</code>
+        <br>2. <code style="color:var(--gr)">mensaje</code> — SIEMPRE debe ser string. Convertí con <code>str(valor)</code> si es número.
+      </div>
+
+      <div class="code"><span class="cm"># ¿Por qué str()? MQTT solo transporta texto.</span>
+temp = <span class="nm">38.5</span>              <span class="cm"># float</span>
+client.<span class="fn">publish</span>(<span class="st">"represa/motor/temp"</span>, str(temp))
+<span class="cm">#                                      ↑ "38.5" (string)</span>
+
+<span class="cm"># Si mandás el número directo, da TypeError en MicroPython</span></div>
     </div>
   </div>
 
-  <div class="mission">
-    <div class="mission-hdr" onclick="toggle(this)">
-      <div class="mission-icon">🔌</div>
-      <div class="mission-info">
-        <div class="mission-tag">Misión 4.2</div>
-        <div class="mission-title">Sistema SCADA completo con PLC</div>
-      </div>
+  <div class="mision">
+    <div class="mision-hdr" onclick="tog(this)">
+      <div class="mision-ico">📶</div>
+      <div class="mision-inf"><div class="mision-tag">Misión 4.2</div><div class="mision-titulo">WiFi + MQTT — conexión antes de publicar</div></div>
     </div>
-    <div class="mission-body">
-      <div class="diag">
-        <div class="diag-flow">
-          <div class="diag-node"><span class="dn-ico">🌊</span><span class="dn-lbl">Sensores</span><span class="dn-sub">Nivel / Caudal</span></div>
-          <div class="diag-arrow">→</div>
-          <div class="diag-node"><span class="dn-ico">🤖</span><span class="dn-lbl">PLC S7-1200</span><span class="dn-sub">Control + Lógica</span></div>
-          <div class="diag-arrow">→</div>
-          <div class="diag-node"><span class="dn-ico">🖥️</span><span class="dn-lbl">SCADA PC</span><span class="dn-sub">Supervisión</span></div>
-        </div>
-        <div class="diag-proto">Modbus TCP / Profinet ── Red OT ── 24V DC</div>
-        <div style="margin-top:12px;" class="diag-flow">
-          <div class="diag-node"><span class="dn-ico">📡</span><span class="dn-lbl">Broker MQTT</span><span class="dn-sub">Mosquitto</span></div>
-          <div class="diag-arrow">→</div>
-          <div class="diag-node"><span class="dn-ico">🔗</span><span class="dn-lbl">Node-RED</span><span class="dn-sub">Flujos</span></div>
-          <div class="diag-arrow">→</div>
-          <div class="diag-node"><span class="dn-ico">📊</span><span class="dn-lbl">Dashboard</span><span class="dn-sub">HMI Operador</span></div>
-        </div>
-      </div>
+    <div class="mision-body">
+      <div class="analogia"><div class="analogia-ico">📱</div><div>Antes de mandar un mensaje por WhatsApp necesitás estar conectado a Internet. Lo mismo con MQTT: el ESP32 primero se conecta al WiFi, y recién después puede publicar al broker.</div></div>
+      <div class="code"><span class="kw">import</span> network
+<span class="kw">from</span> umqtt.simple <span class="kw">import</span> MQTTClient
+
+<span class="cm"># 1. Conectar al WiFi</span>
+wlan = network.<span class="fn">WLAN</span>(network.STA_IF)
+wlan.<span class="fn">active</span>(<span class="nm">True</span>)
+wlan.<span class="fn">connect</span>(<span class="st">"mi_red"</span>, <span class="st">"mi_password"</span>)
+
+<span class="cm"># Esperar hasta que conecte</span>
+<span class="kw">while not</span> wlan.<span class="fn">isconnected</span>():
+    pass  <span class="cm"># espera</span>
+
+<span class="cm"># 2. Crear cliente MQTT y conectar al broker</span>
+client = <span class="fn">MQTTClient</span>(<span class="st">"esp32_represa"</span>, <span class="st">"192.168.1.100"</span>)
+client.<span class="fn">connect</span>()
+
+<span class="cm"># 3. Ahora sí podemos publicar</span>
+client.<span class="fn">publish</span>(<span class="st">"represa/nivel"</span>, str(nivel))</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     05 — CÓDIGO COMPLETO
+═══════════════════════════════════════════ -->
+<section id="codigo">
+  <div class="sec-num">// 05</div>
+  <h2 class="sec-h2">Código completo del sistema</h2>
+  <p class="sec-sub">El código que vieron en el diagnóstico, explicado línea por línea.</p>
+  <div class="divider"></div>
+
+  <div class="mision abierta">
+    <div class="mision-hdr" onclick="tog(this)">
+      <div class="mision-ico">📋</div>
+      <div class="mision-inf"><div class="mision-tag">Misión 5.1</div><div class="mision-titulo">main.py — sistema de monitoreo de motor</div></div>
+    </div>
+    <div class="mision-body">
+      <div class="code"><span class="kw">import</span> dht
+<span class="kw">import</span> machine
+<span class="kw">import</span> time
+
+<span class="cm"># ── CONFIGURACIÓN ─────────────────────</span>
+sensor     = dht.<span class="fn">DHT22</span>(machine.<span class="fn">Pin</span>(<span class="nm">4</span>))    <span class="cm"># sensor en pin 4</span>
+led_alarma = machine.<span class="fn">Pin</span>(<span class="nm">2</span>, machine.Pin.<span class="nm">OUT</span>) <span class="cm"># LED en pin 2</span>
+
+LIMITE_TEMP = <span class="nm">35.0</span>   <span class="cm"># °C — límite crítico</span>
+
+<span class="cm"># ── LOOP PRINCIPAL ────────────────────</span>
+<span class="kw">while</span> <span class="nm">True</span>:
+
+    <span class="cm"># 1. Disparar la medición</span>
+    sensor.<span class="fn">measure</span>()
+
+    <span class="cm"># 2. Leer los valores</span>
+    temperatura = sensor.<span class="fn">temperature</span>()
+    humedad     = sensor.<span class="fn">humidity</span>()
+
+    <span class="cm"># 3. Simular publish (en Wokwi usamos print)</span>
+    <span class="fn">print</span>(<span class="st">f"represa/motor/temp: {temperatura}"</span>)
+    <span class="fn">print</span>(<span class="st">f"represa/motor/hum:  {humedad}"</span>)
+
+    <span class="cm"># 4. Evaluar alarma</span>
+    <span class="kw">if</span> temperatura > LIMITE_TEMP:
+        led_alarma.<span class="fn">value</span>(<span class="nm">1</span>)   <span class="cm"># encender LED</span>
+        <span class="fn">print</span>(<span class="st">"represa/alertas: ALARMA TEMPERATURA"</span>)
+    <span class="kw">else</span>:
+        led_alarma.<span class="fn">value</span>(<span class="nm">0</span>)   <span class="cm"># apagar LED</span>
+
+    <span class="cm"># 5. Esperar 5 segundos</span>
+    time.<span class="fn">sleep</span>(<span class="nm">5</span>)</div>
+
+      <p><strong>Heat index (Bonus del diagnóstico):</strong></p>
+      <div class="code"><span class="cm"># Agregar DENTRO del while True, después de leer los valores:</span>
+heat_index = temperatura + <span class="nm">0.33</span> * humedad - <span class="nm">4.0</span>
+<span class="fn">print</span>(<span class="st">f"represa/motor/heatindex: {heat_index:.1f}"</span>)
+<span class="cm"># El :.1f muestra solo 1 decimal</span></div>
+
+      <p><strong>LED parpadeante (Bonus avanzado):</strong></p>
+      <div class="code"><span class="cm"># En vez de value(1) fijo, parpadear con un for:</span>
+<span class="kw">if</span> temperatura > LIMITE_TEMP:
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">3</span>):       <span class="cm"># 3 destellos</span>
+        led_alarma.<span class="fn">value</span>(<span class="nm">1</span>)
+        time.<span class="fn">sleep</span>(<span class="nm">0.3</span>)
+        led_alarma.<span class="fn">value</span>(<span class="nm">0</span>)
+        time.<span class="fn">sleep</span>(<span class="nm">0.3</span>)
+    <span class="fn">print</span>(<span class="st">"represa/alertas: ALARMA TEMPERATURA"</span>)</div>
     </div>
   </div>
 </section>
@@ -649,12 +548,11 @@ represa/motor/temperatura     <span class="cm">← temperatura del motor</span><
 <section id="quiz">
   <div class="sec-num">// Autoevaluación</div>
   <h2 class="sec-h2">Quiz de preparación</h2>
-  <p class="sec-sub">12 preguntas. Todo lo que puede aparecer el lunes. Sin presión — si errás te dice por qué.</p>
+  <p class="sec-sub">10 preguntas sobre todo lo que entra el lunes. Con feedback inmediato.</p>
   <div class="divider"></div>
-
   <div id="quizContainer"></div>
   <div class="score" id="scoreBox">
-    <div class="score-n" id="scoreNum">0/12</div>
+    <div class="score-n" id="scoreNum">0/10</div>
     <div class="score-msg" id="scoreMsg">—</div>
     <div class="score-sub" id="scoreSub">—</div>
     <button class="retry-btn" onclick="resetQuiz()">↺ Intentar de nuevo</button>
@@ -664,170 +562,172 @@ represa/motor/temperatura     <span class="cm">← temperatura del motor</span><
 </main>
 
 <footer>
-  Sistemas SCADA · 6° 1° · <span>Escuela Industrial N°9 · El Calafate</span> · Prof. Pablo Limardo · 2026
+  Sistemas Embebidos · 6° 1° · <span>Escuela Industrial N°9 · El Calafate</span> · Prof. Pablo Limardo · 2026
 </footer>
 
 <script>
 // ── NAV ──────────────────────────────────────────────
-function scrollTo(id){
-  document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+function ir(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+
+// ── TOGGLE ───────────────────────────────────────────
+function tog(hdr){hdr.closest('.mision').classList.toggle('abierta');}
+
+// ── PIN VISUALIZER ───────────────────────────────────
+let pinActual=null;
+function selPin(el,id,dir,nombre,ico,desc,color){
+  document.querySelectorAll('.pv-pin').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');pinActual={el,id,dir};
+  document.getElementById('pinInfo').innerHTML=`<strong style="color:${color}">${ico} ${nombre} — ${dir}</strong><br>${desc}`;
+  const tog=document.getElementById('pinToggle');
+  if(dir==='Salida'){tog.style.display='flex';}else{tog.style.display='none';}
+}
+function setPinVal(v){
+  if(!pinActual||pinActual.dir!=='Salida')return;
+  const el=pinActual.el;
+  el.querySelector('.pv-val').textContent=v?'HIGH':'LOW';
+  el.querySelector('.pv-val').style.color=v?'var(--am)':'var(--muted)';
+  el.classList.toggle('high',v===1);el.classList.toggle('low',v===0);
+  document.getElementById('pinInfo').innerHTML+=`<br><span style="color:${v?'var(--am)':'var(--muted)'}">> led_alarma.value(${v}) → LED ${v?'ENCENDIDO 💡':'apagado'}</span>`;
 }
 
-// ── TOGGLE MISSIONS ──────────────────────────────────
-function toggle(hdr){
-  const m=hdr.closest('.mission');
-  m.classList.toggle('open');
+// ── TRACE ────────────────────────────────────────────
+const traceSteps=[
+  {code:'while True:',out:''},
+  {code:'    sensor.measure()',out:'← Dispara medición'},
+  {code:'    temperatura = sensor.temperature()',out:'← Lee temp'},
+  {code:'    humedad = sensor.humidity()',out:'← Lee humedad'},
+  {code:'    print(f"represa/motor/temp: {temp}")',out:'← Simula publish'},
+  {code:'    if temperatura > LIMITE_TEMP:',out:'← Evalúa condición'},
+  {code:'        led_alarma.value(1)  # o value(0)',out:'← Activa/desactiva LED'},
+  {code:'    time.sleep(5)',out:'← Espera 5 seg'},
+];
+
+function buildTrace(){
+  const c=document.getElementById('traceLines');
+  c.innerHTML=traceSteps.map((s,i)=>`<div class="trace-line" id="tl${i}"><span class="tl-num">${i+1}</span><span class="tl-code">${s.code}</span><span class="tl-out" id="tlo${i}">${s.out}</span></div>`).join('');
 }
+buildTrace();
 
-// ── TOPIC BUILDER ────────────────────────────────────
-const descMap={
-  'nivel':'Nivel del embalse en metros.',
-  'motor':'Parámetros del motor (temperatura, estado).',
-  'compuerta':'Estado o comando de una compuerta específica.',
-  'bomba':'Estado o parámetros de la bomba.',
-};
-function buildTopic(){
-  const s=document.getElementById('tSistema').value;
-  const d=document.getElementById('tDispositivo').value;
-  const sd=document.getElementById('tSubD').value;
-  const t=document.getElementById('tTipo').value;
-  const parts=[s,d];
-  if(sd)parts.push(sd);
-  parts.push(t);
-  const topic=parts.join('/');
-  document.getElementById('topicResult').textContent=topic;
-  document.getElementById('topicDesc').textContent=`Topic para ${descMap[d]||d} del sistema ${s}.`;
-}
-buildTopic();
-
-// ── FLOW SIMULATOR ───────────────────────────────────
-function simFlow(){
-  const nivel=parseFloat(document.getElementById('flowNivel').value)||0;
-  const lim=parseFloat(document.getElementById('flowLimite').value)||48;
-
-  const nodes=['fn1','fn2','fn3'];
-  nodes.forEach(id=>{document.getElementById(id).classList.remove('active','pass');});
-
-  setTimeout(()=>{
-    const n=document.getElementById('fn1');
-    n.classList.add('active');
-    document.getElementById('fn1out').textContent=`msg.payload = ${nivel}`;
-  },100);
-  setTimeout(()=>{
-    document.getElementById('fn1').classList.replace('active','pass');
-    document.getElementById('fn2').classList.add('active');
-    const r=nivel>lim?'"ALARMA NIVEL"':`"Normal: ${nivel} m"`;
-    document.getElementById('fn2out').textContent=`→ ${r}`;
-  },700);
-  setTimeout(()=>{
-    document.getElementById('fn2').classList.replace('active','pass');
-    const publica=nivel>lim;
-    if(publica){
-      document.getElementById('fn3').classList.add('active');
-      document.getElementById('fn3out').textContent='Publicado ✓';
-    }else{
-      document.getElementById('fn3out').textContent='No publica (nivel OK)';
-    }
-    const out=document.getElementById('flowOut');
-    out.style.color=nivel>lim?'#f59e0b':'#22c55e';
-    out.innerHTML=nivel>lim
-      ?`⚠ Nivel ${nivel} m > límite ${lim} m → función dispara → <strong>publica "ALARMA NIVEL"</strong> en represa/alertas.`
-      :`✓ Nivel ${nivel} m ≤ límite ${lim} m → función no dispara alarma → <strong>no se publica</strong> nada en represa/alertas.`;
-  },1400);
+function traceEjecucion(){
+  const temp=parseFloat(document.getElementById('tTemp').value)||0;
+  const lim=parseFloat(document.getElementById('tLim').value)||35;
+  const alarma=temp>lim;
+  document.querySelectorAll('.trace-line').forEach(l=>l.classList.remove('hl','exe'));
+  const delay=(i,fn)=>setTimeout(fn,i*400);
+  const hl=(i,extra='')=>{
+    document.getElementById(`tl${i}`).classList.add('hl');
+    if(extra)document.getElementById(`tlo${i}`).textContent=extra;
+  };
+  delay(0,()=>hl(0,'→ comienza ciclo'));
+  delay(1,()=>hl(1,'→ DHT22 actualiza valores'));
+  delay(2,()=>hl(2,`→ temperatura = ${temp} °C`));
+  delay(3,()=>hl(3,`→ humedad leída`));
+  delay(4,()=>hl(4,`→ print("represa/motor/temp: ${temp}")`));
+  delay(5,()=>hl(5,`${temp} > ${lim} → ${alarma}`));
+  delay(6,()=>{
+    document.getElementById('tl6').classList.add('exe');
+    document.getElementById('tlo6').textContent=alarma?`→ value(1) LED ON 💡`:`→ value(0) LED off`;
+    document.getElementById('tl6').querySelector('.tl-code').textContent=
+      alarma?'        led_alarma.value(1)  # ALARMA':'        led_alarma.value(0)  # normal';
+  });
+  delay(7,()=>hl(7,'→ pausa 5 segundos'));
+  delay(8,()=>{
+    const o=document.getElementById('traceOut');
+    o.style.color=alarma?'var(--re)':'var(--gr)';
+    o.innerHTML=alarma
+      ?`⚠ temperatura (${temp} °C) > límite (${lim} °C)\n→ led_alarma encendido\n→ print "represa/alertas: ALARMA TEMPERATURA"\n→ sleep(5) y se repite`
+      :`✓ temperatura (${temp} °C) ≤ límite (${lim} °C)\n→ led_alarma apagado\n→ sleep(5) y se repite`;
+    o.innerHTML=o.innerHTML.replace(/\n/g,'<br>');
+  });
 }
 
 // ── QUIZ ─────────────────────────────────────────────
 const Qs=[
-  {n:'Q01',t:'Redes',q:'¿Cuál es la diferencia principal entre una red IT y una red OT?',
-   o:['IT usa Ethernet, OT usa WiFi','IT prioriza confidencialidad, OT prioriza disponibilidad y tiempo real','IT es más rápida que OT','No hay diferencia, son lo mismo'],
-   c:1,fb:'La clave es la prioridad: IT cuida los datos (confidencialidad). OT cuida que el proceso no se detenga (disponibilidad). Un segundo de demora en IT es aceptable; en OT puede ser un accidente.'},
-  {n:'Q02',t:'Redes',q:'En Modbus, ¿quién puede iniciar la comunicación?',
-   o:['Cualquier dispositivo cuando quiera','Solo el esclavo puede iniciar','Solo el maestro puede iniciar','Ambos pueden iniciar al mismo tiempo'],
-   c:2,fb:'Modbus es maestro-esclavo estricto. Solo el maestro inicia la comunicación; el esclavo solo responde cuando le preguntan. Es como una clase donde solo el profesor hace preguntas.'},
-  {n:'Q03',t:'Redes',q:'¿Qué capa del modelo OSI usa el protocolo Modbus?',
-   o:['Capa de red (IP)','Capa de transporte (TCP)','Capa de aplicación','Capa física (cable)'],
-   c:2,fb:'Modbus es un protocolo de capa de aplicación (capa 7). Viaja SOBRE TCP/IP, igual que HTTP. La capa de aplicación define el significado de los datos; TCP/IP se encarga del transporte.'},
-  {n:'Q04',t:'MQTT',q:'¿Qué es el broker en MQTT?',
-   o:['El dispositivo que mide la temperatura','El servidor que recibe y distribuye todos los mensajes','El topic donde se publican los datos','El dashboard que muestra los valores'],
-   c:1,fb:'El broker (ej: Mosquitto) es el intermediario central. Los publishers le mandan mensajes y él los distribuye a todos los subscribers que están suscritos al topic correspondiente.'},
-  {n:'Q05',t:'MQTT',q:'¿Cuál de estos es un topic MQTT válido para el estado de la compuerta A?',
-   o:['represa.compuerta.A.estado','represa/compuerta/A/estado','represa-compuerta-A-estado','REPRESA:COMPUERTA:A:ESTADO'],
-   c:1,fb:'Los topics MQTT usan barras / como separadores de niveles, igual que las rutas de archivos o URLs. Los puntos, guiones y dos puntos no son el separador estándar.'},
-  {n:'Q06',t:'MQTT',q:'El ESP32 publica en "represa/nivel". Node-RED se suscribió a "represa/+". ¿Recibe el mensaje?',
-   o:['No, porque los topics son distintos','Sí, porque + reemplaza exactamente un nivel','Solo si el broker lo permite','No, + solo funciona con números'],
-   c:1,fb:'El wildcard + (más) reemplaza exactamente UN nivel del topic. "represa/+" coincide con "represa/nivel", "represa/alertas", "represa/temperatura", etc. pero NO con "represa/compuerta/A".'},
-  {n:'Q07',t:'Node-RED',q:'¿Qué hace el nodo "mqtt in" en Node-RED?',
-   o:['Publica datos al broker MQTT','Se suscribe a un topic y recibe mensajes cuando llegan','Muestra el valor en el dashboard','Conecta con el PLC por Modbus'],
-   c:1,fb:'"mqtt in" es el receptor: se conecta al broker, se suscribe al topic configurado, y cuando llega un mensaje lo inyecta al flujo como msg.payload. Es la "entrada" de datos MQTT al flujo.'},
-  {n:'Q08',t:'Node-RED',q:'En un nodo function con este código: if(msg.payload > 48){ msg.payload = "ALARMA"; } return msg; ¿Qué pasa si el nivel es 45.2?',
-   o:['Publica "ALARMA" en el topic de salida','No modifica msg.payload — sale 45.2','El flujo se detiene','Genera un error de JavaScript'],
-   c:1,fb:'45.2 > 48 es false, así que el if no se ejecuta. msg.payload sigue siendo 45.2 (el valor original). El return msg devuelve el mensaje sin cambios.'},
-  {n:'Q09',t:'Node-RED',q:'¿Por qué es necesario "return msg" al final del nodo function?',
-   o:['Es decorativo, no cambia nada','Sin return msg, el mensaje no sale del nodo y el flujo se corta','Para guardar el mensaje en la memoria','Para conectar con el siguiente nodo visualmente'],
-   c:1,fb:'En Node-RED, el nodo function solo envía un mensaje hacia la salida cuando retornás msg (o return msg). Si no retornás nada, el mensaje se consume y el resto del flujo no recibe nada.'},
-  {n:'Q10',t:'PLC',q:'¿Qué ventaja tiene el PLC S7-1200 sobre el ESP32 en un entorno industrial real?',
-   o:['Es mucho más rápido procesando','Tiene tiempo de ciclo determinístico y certificaciones industriales','Soporta más lenguajes de programación','Puede conectarse a más dispositivos a la vez'],
-   c:1,fb:'La ventaja clave del PLC no es la velocidad sino la GARANTÍA. Tiene tiempo de ciclo determinístico (predecible), certifi caciones IEC 61131 y resistencia certificada a condiciones industriales (temperatura, vibraciones, interferencias electromagnéticas).'},
-  {n:'Q11',t:'PLC',q:'¿Qué norma define los lenguajes de programación de PLCs?',
-   o:['ISO 9001','IEC 61131-3','IEEE 802.11','Modbus RFC'],
-   c:1,fb:'IEC 61131-3 es la norma internacional que define los 5 lenguajes para PLCs: Ladder Diagram (LD), Function Block Diagram (FBD), Structured Text (ST), Instruction List (IL) y Sequential Function Chart (SFC). El S7-1200 los soporta todos desde TIA Portal.'},
-  {n:'Q12',t:'Sistema',q:'En el sistema completo de la represa, ¿cuál es el camino correcto del dato de nivel desde el sensor hasta el operador?',
-   o:['Sensor → Dashboard → Broker → Node-RED','Sensor (ESP32) → Broker MQTT → Node-RED → Dashboard HMI','Sensor → PLC → WiFi → Pantalla','Sensor → Node-RED → Broker → ESP32'],
-   c:1,fb:'El flujo es: ESP32 mide y publica → Broker (Mosquitto) distribuye → Node-RED procesa con sus nodos → Dashboard muestra al operador. El broker es siempre el centro de distribución en MQTT.'},
+  {n:'Q01',t:'Pines',q:'¿Qué diferencia hay entre machine.Pin.IN y machine.Pin.OUT?',
+   c:['import dht','import machine','','sensor = dht.DHT22(machine.Pin(4))','led = machine.Pin(2, machine.Pin.OUT)'],
+   o:['IN es más rápido que OUT','IN lee una señal del exterior; OUT escribe una señal hacia afuera','IN es para sensores analógicos; OUT para digitales','No hay diferencia, son sinónimos'],
+   r:1,fb:'IN (entrada): el ESP32 RECIBE información del exterior (sensor, botón). OUT (salida): el ESP32 ENVÍA información hacia afuera (LED, relay). Es como la dirección de una calle de sentido único.'},
+  {n:'Q02',t:'DHT22',q:'¿Por qué es obligatorio llamar a sensor.measure() antes de leer la temperatura?',
+   c:null,
+   o:['Para no dañar el sensor','Para que el sensor actualice sus valores internos con una nueva medición','Es opcional, se puede omitir','Para conectar el pin al objeto'],
+   r:1,fb:'measure() dispara el ciclo de medición del DHT22. Sin llamarlo, temperature() y humidity() devuelven el último valor almacenado (o None). Es como tomar una foto antes de mirar la imagen.'},
+  {n:'Q03',t:'DHT22',q:'¿Qué devuelve sensor.temperature() si la temperatura ambiente es 38.5 °C?',
+   c:['sensor.measure()','temp = sensor.temperature()'],
+   o:['El string "38.5 °C"','El entero 38','El float 38.5','None siempre'],
+   r:2,fb:'temperature() devuelve un float (número decimal), en este caso 38.5. No incluye la unidad °C — eso lo agregás vos con un f-string al imprimir: f"{temp} °C"'},
+  {n:'Q04',t:'Loop',q:'¿Por qué usamos while True en el código del ESP32?',
+   c:null,
+   o:['Es un error — debería ser while sensor.isConnected()','Para que el programa monitoree continuamente sin detenerse nunca','Para que el programa se reinicie cada 5 segundos','Porque Python no tiene for loops'],
+   r:1,fb:'En sistemas embebidos, el dispositivo debe monitorear continuamente. while True crea un loop infinito que nunca termina — eso es exactamente lo que necesitamos. El ESP32 debe estar midiendo y publicando 24/7.'},
+  {n:'Q05',t:'Loop',q:'¿Qué pasaría si sacamos time.sleep(5) del loop principal?',
+   c:['while True:','    sensor.measure()','    # ...','    time.sleep(5)  ← ¿qué pasa si lo borramos?'],
+   o:['Nada, el código funcionaría igual','El ESP32 llamaría a measure() miles de veces por segundo, causando errores en el DHT22','El programa se detendría','El LED quedaría siempre encendido'],
+   r:1,fb:'El DHT22 necesita al menos 2 segundos entre lecturas. Sin sleep(5), el ESP32 lo consultaría miles de veces por segundo, desbordando el sensor y generando errores o valores None continuamente.'},
+  {n:'Q06',t:'Pines',q:'¿Qué hace led_alarma.value(1)?',
+   c:['led_alarma = machine.Pin(2, machine.Pin.OUT)','','if temperatura > LIMITE_TEMP:','    led_alarma.value(1)'],
+   o:['Lee el estado actual del LED','Pone el pin 2 en HIGH (3.3V), encendiendo el LED','Apaga el LED','Configura el pin como salida'],
+   r:1,fb:'value(1) pone el pin en estado HIGH (3.3V). Si hay un LED conectado con la resistencia correcta, se enciende. value(0) lo pone en LOW (0V) y lo apaga.'},
+  {n:'Q07',t:'MQTT',q:'En Wokwi usamos print() para simular el publish. ¿Por qué NO usamos client.publish() en Wokwi?',
+   c:null,
+   o:['Porque Wokwi no soporta Python','Porque en Wokwi no hay conexión WiFi real ni broker MQTT — print() simula el comportamiento','Porque client.publish() está roto en MicroPython','Porque es más difícil de escribir'],
+   r:1,fb:'En Wokwi estamos en una simulación. No hay WiFi real ni broker Mosquitto al que conectarse. Entonces usamos print() para ver en la consola lo que publicaríamos — el comportamiento lógico es exactamente el mismo.'},
+  {n:'Q08',t:'MQTT',q:'¿Qué parámetros recibe client.publish()?',
+   c:['temperatura = 38.5','client.publish(   ???   )'],
+   o:['Solo el dato: client.publish(temperatura)','El topic y el mensaje (siempre string): client.publish("represa/motor/temp", str(temperatura))','El broker y el dato: client.publish("192.168.1.1", temperatura)','No recibe parámetros, los configura antes'],
+   r:1,fb:'publish() recibe: 1) el topic (string con la ruta) y 2) el mensaje (SIEMPRE string). Como temperatura es un float, hay que convertirlo con str(): client.publish("represa/motor/temp", str(38.5))'},
+  {n:'Q09',t:'Código',q:'Si LIMITE_TEMP = 35.0 y temperatura = 38.5, ¿qué imprime el programa?',
+   c:['if temperatura > LIMITE_TEMP:','    led_alarma.value(1)','    print("represa/alertas: ALARMA TEMPERATURA")','else:','    led_alarma.value(0)'],
+   o:['No imprime nada (el else no tiene print)','Solo "represa/alertas: ALARMA TEMPERATURA"','Imprime los valores de temperatura y luego "represa/alertas: ALARMA TEMPERATURA"','"Normal: 38.5 m"'],
+   r:2,fb:'38.5 > 35.0 es True → entra al if → led_alarma.value(1) y print la alarma. Pero ANTES del if, el programa ya imprimió la temperatura y humedad con los print del topic. La alarma es la TERCERA línea que imprime en ese ciclo.'},
+  {n:'Q10',t:'Código',q:'¿Cómo calcularías el heat index simplificado con temperatura = 38.5 y humedad = 70?',
+   c:['HI = temperatura + 0.33 × humedad − 4.0'],
+   o:['HI = 38.5 + 0.33 - 70 - 4.0','heat_index = temperatura + 0.33 * humedad - 4.0','heat_index = (temperatura + humedad) * 0.33','HI = temperatura / humedad + 0.33'],
+   r:1,fb:'La fórmula es: HI = temp + 0.33 × hum − 4.0. En Python: heat_index = temperatura + 0.33 * humedad - 4.0. Con los valores dados: 38.5 + 0.33×70 - 4.0 = 38.5 + 23.1 - 4.0 = 57.6.'},
 ];
 
-let respondidas=0, correctas=0;
-
+let resp=0,corr=0;
 function buildQuiz(){
   const c=document.getElementById('quizContainer');
-  c.innerHTML='';respondidas=0;correctas=0;updateProg();
+  c.innerHTML='';resp=0;corr=0;updProg();
   Qs.forEach((q,i)=>{
+    const codeHtml=q.c?`<div class="quiz-code">${q.c.join('<br>')}</div>`:'';
     const d=document.createElement('div');
     d.className='quiz-card';d.id=`qc${i}`;
-    d.innerHTML=`<div class="quiz-n">// ${q.n} · ${q.t}</div><div class="quiz-q">${q.q}</div>
+    d.innerHTML=`<div class="quiz-n">// ${q.n} · ${q.t}</div><div class="quiz-q">${q.q}</div>${codeHtml}
     <div class="quiz-opts">${q.o.map((op,j)=>`<button class="quiz-opt" onclick="ans(${i},${j})" id="qo${i}_${j}">${String.fromCharCode(65+j)}) ${op}</button>`).join('')}</div>
     <div class="quiz-fb" id="qf${i}"></div>`;
     c.appendChild(d);
   });
 }
-
 function ans(qi,oi){
-  const q=Qs[qi];const ok=oi===q.c;
-  q.o.forEach((_,j)=>{
-    const b=document.getElementById(`qo${qi}_${j}`);b.disabled=true;
-    if(j===q.c)b.classList.add('correcta');
-    if(j===oi&&!ok)b.classList.add('incorrecta');
-  });
+  const q=Qs[qi];const ok=oi===q.r;
+  q.o.forEach((_,j)=>{const b=document.getElementById(`qo${qi}_${j}`);b.disabled=true;if(j===q.r)b.classList.add('correcta');if(j===oi&&!ok)b.classList.add('incorrecta');});
   document.getElementById(`qc${qi}`).classList.add(ok?'ok':'mal');
   const fb=document.getElementById(`qf${qi}`);
   fb.className=`quiz-fb show ${ok?'ok':'mal'}`;
-  fb.innerHTML=`${ok?'✓ Correcto —':' ✗'} ${q.fb}`;
-  respondidas++;if(ok)correctas++;updateProg();
-  if(respondidas===Qs.length)setTimeout(showScore,600);
+  fb.innerHTML=`${ok?'✓ Correcto —':'✗'} ${q.fb}`;
+  resp++;if(ok)corr++;updProg();
+  if(resp===Qs.length)setTimeout(showScore,600);
 }
-
-function updateProg(){
-  const pct=Math.round((respondidas/Qs.length)*100);
+function updProg(){
+  const pct=Math.round((resp/Qs.length)*100);
   document.getElementById('progBar').style.width=pct+'%';
-  document.getElementById('progTxt').textContent=`Quiz: ${respondidas} / ${Qs.length} respondidas`;
-  document.getElementById('progAc').textContent=`${correctas} correctas`;
+  document.getElementById('progTxt').textContent=`Quiz: ${resp} / ${Qs.length} respondidas`;
+  document.getElementById('progAc').textContent=`${corr} correctas`;
 }
-
 function showScore(){
   const box=document.getElementById('scoreBox');
-  const p=correctas/Qs.length;
-  const [msg,sub]=p>=.92?['¡Perfecto! Sistema operativo al 100%','Llegás más que listo al lunes.']:
-    p>=.75?['¡Muy bien! Sistema estable','Revisá las que erraste y volvé a intentarlo.']:
-    p>=.5?['Sistema parcialmente operativo 🔧','Repasá los módulos que fallaron y volvé a intentarlo.']:
-    ['Sistema en mantenimiento 🛠','Volvé a leer los módulos y después intentá el quiz de nuevo.'];
-  document.getElementById('scoreNum').textContent=`${correctas}/${Qs.length}`;
+  const p=corr/Qs.length;
+  const [msg,sub]=p>=.9?['Sistema operativo al 100% ✓','El lunes va a salir solo.']:
+    p>=.7?['Sistema estable 🔧','Revisá las que fallaste y volvé a intentarlo.']:
+    p>=.5?['Sistema en diagnóstico…','Repasá los módulos con errores y volvé.']:
+    ['Modo mantenimiento 🛠','Empezá desde la Misión 1 y volvé a intentarlo.'];
+  document.getElementById('scoreNum').textContent=`${corr}/${Qs.length}`;
   document.getElementById('scoreMsg').textContent=msg;
   document.getElementById('scoreSub').textContent=sub;
   box.classList.add('show');
   box.scrollIntoView({behavior:'smooth',block:'center'});
 }
-
 function resetQuiz(){document.getElementById('scoreBox').classList.remove('show');buildQuiz();window.scrollTo({top:0,behavior:'smooth'});}
 buildQuiz();
 </script>
